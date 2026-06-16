@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Curious Explorers · English Game Quest</title>
+<!--
+  Curious Explorers — English Game Quest (Level 3)
+  One self-contained HTML file. No internet, no libraries, no installs.
+  Companion to the "Curious Explorers" Level 3 course (Starter + Units 1-9).
+  Open this file in a web browser (Chrome, Edge, Safari, Firefox) and play.
+  Audio uses the browser's built-in Text-to-Speech (no sound files needed);
+  if your browser has no English voice, the game still works silently.
+  All content is original. Designed for children ~8-9 (CEFR A1).
+-->
+<style>
+  :root{
+    --bg1:#fff7e6; --bg2:#ffe3c2; --ink:#2b2b3a; --ink-soft:#5a5a6e;
+    --card:#ffffff; --line:#ecd9bf;
+    --coco:#3ab36b; --coco2:#ffd23f; --star:#8a6a00;
+    --good:#1f8a43; --good-bg:#e8f8ec; --bad:#c2410c; --bad-bg:#fdeee7;
+    --accent:#2f6fe0; --accent2:#c2185b; --pop:#ff9f43;
+    --shadow:0 6px 0 rgba(0,0,0,.10), 0 10px 24px rgba(0,0,0,.10);
+    --radius:22px;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0; padding:0;}
+  body{
+    font-family:"Comic Sans MS","Trebuchet MS",Verdana,system-ui,sans-serif;
+    color:var(--ink);
+    background:linear-gradient(160deg,var(--bg1),var(--bg2));
+    min-height:100vh; line-height:1.4;
+  }
+  #app{max-width:760px; margin:0 auto; padding:16px 16px 56px;}
+  h1,h2,h3{margin:0 0 .3em;}
+  button{font-family:inherit;}
+  .btn{
+    border:none; cursor:pointer; border-radius:18px; padding:14px 20px;
+    font-size:1.1rem; font-weight:bold; color:#fff; background:var(--accent);
+    box-shadow:0 4px 0 rgba(0,0,0,.15); transition:transform .06s ease, filter .15s;
+    min-height:54px;
+  }
+  .btn:hover{filter:brightness(1.05);}
+  .btn:active{transform:translateY(3px); box-shadow:0 1px 0 rgba(0,0,0,.15);}
+  .btn.secondary{background:#fff; color:var(--ink); box-shadow:0 4px 0 rgba(0,0,0,.10);}
+  .btn.pop{background:var(--pop); color:#3a2f00;}
+  .btn.pink{background:var(--accent2);}
+  .btn.green{background:var(--good);}
+  .btn:focus-visible, .opt:focus-visible, .tile:focus-visible, .ucard:focus-visible,
+  .iconbtn:focus-visible, .speaker:focus-visible, .speakmini:focus-visible{
+    outline:4px solid #1d2b53; outline-offset:3px;
+  }
+
+  /* ---------- Top bar ---------- */
+  .topbar{display:flex; align-items:center; gap:12px; margin-bottom:14px; flex-wrap:wrap;}
+  .brand{display:flex; align-items:center; gap:10px; font-weight:bold; font-size:1.15rem;}
+  .coco{
+    width:54px; height:54px; border-radius:50%; background:var(--coco);
+    display:grid; place-items:center; font-size:1.9rem; box-shadow:var(--shadow); flex:0 0 auto;
+  }
+  .spacer{flex:1 1 auto;}
+  .starcount{background:#fff; border-radius:16px; padding:8px 14px; font-weight:bold; box-shadow:0 4px 0 rgba(0,0,0,.08);}
+  .iconbtn{
+    border:none; background:#fff; border-radius:14px; width:48px; height:48px; font-size:1.3rem;
+    cursor:pointer; box-shadow:0 4px 0 rgba(0,0,0,.08);
+  }
+  .iconbtn[aria-pressed="false"]{opacity:.45;}
+
+  /* ---------- Speech bubble ---------- */
+  .bubble{
+    background:#fff; border-radius:20px; padding:14px 18px; position:relative;
+    box-shadow:var(--shadow); margin:0 0 18px; font-size:1.05rem;
+  }
+  .bubble:before{
+    content:""; position:absolute; left:26px; top:-12px; border:12px solid transparent;
+    border-bottom-color:#fff; border-top:0;
+  }
+
+  /* ---------- Home map ---------- */
+  .hero{text-align:center; margin:6px 0 14px;}
+  .hero .big{font-size:2.1rem; line-height:1.1;}
+  .hero .sub{color:var(--ink-soft); font-size:1.05rem;}
+  .grid{display:grid; grid-template-columns:repeat(2,1fr); gap:14px;}
+  @media(min-width:620px){.grid{grid-template-columns:repeat(3,1fr);}}
+  .ucard{
+    border:none; cursor:pointer; text-align:center; background:var(--card);
+    border-radius:var(--radius); padding:16px 12px 14px; box-shadow:var(--shadow);
+    display:flex; flex-direction:column; gap:6px; align-items:center; position:relative;
+    transition:transform .08s;
+  }
+  .ucard:active{transform:translateY(3px);}
+  .ucard .emo{font-size:2.6rem;}
+  .ucard .uname{font-weight:bold; font-size:1rem;}
+  .ucard .utag{font-size:.8rem; color:var(--ink-soft); min-height:2.2em;}
+  .ucard .stars{font-size:1.15rem; letter-spacing:1px; color:var(--star);}
+  .ribbon{position:absolute; top:8px; right:10px; font-size:.72rem; background:#1f7a45;
+    color:#fff; padding:2px 8px; border-radius:10px; font-weight:bold;}
+
+  /* ---------- Game screen ---------- */
+  .progwrap{background:#fff; border-radius:14px; height:16px; overflow:hidden; box-shadow:inset 0 2px 4px rgba(0,0,0,.08); margin:6px 0 16px;}
+  .progbar{height:100%; background:linear-gradient(90deg,var(--coco2),var(--coco)); width:0; transition:width .35s;}
+  .instr{font-size:1.25rem; font-weight:bold; text-align:center; margin:6px 0 6px;}
+  .skilltag{display:inline-block; background:#fff; border-radius:12px; padding:4px 12px; font-size:.85rem; font-weight:bold; color:var(--accent); box-shadow:0 3px 0 rgba(0,0,0,.07);}
+  .promptbox{text-align:center; margin:10px 0 18px;}
+  .promptbox .picture{font-size:5rem; line-height:1;}
+  .promptbox .word{font-size:2rem; font-weight:bold;}
+  .promptbox .cloze{font-size:1.5rem; font-weight:bold; background:#fff; border-radius:16px; padding:14px; box-shadow:var(--shadow);}
+  .blank{display:inline-block; min-width:70px; border-bottom:4px dashed var(--accent); margin:0 4px;}
+  .speaker{
+    border:none; cursor:pointer; background:var(--accent); color:#fff; border-radius:50%;
+    width:72px; height:72px; font-size:2rem; box-shadow:0 5px 0 rgba(0,0,0,.18); margin:6px;
+  }
+  .speaker:active{transform:translateY(3px); box-shadow:0 2px 0 rgba(0,0,0,.18);}
+  .speakmini{border:none; cursor:pointer; background:var(--accent); color:#fff; border-radius:50%; width:50px; height:50px; font-size:1.2rem; box-shadow:0 4px 0 rgba(0,0,0,.15); vertical-align:middle; margin-left:8px;}
+
+  .options{display:grid; grid-template-columns:repeat(2,1fr); gap:14px;}
+  .options.three{grid-template-columns:repeat(3,1fr);}
+  @media(max-width:520px){.options.three{grid-template-columns:repeat(2,1fr);}}
+  .opt{
+    border:none; cursor:pointer; background:#fff; border-radius:18px; padding:16px 10px;
+    font-size:1.2rem; font-weight:bold; box-shadow:var(--shadow); min-height:74px;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px;
+    transition:transform .06s;
+  }
+  .opt .oemo{font-size:2.6rem;}
+  .opt:active{transform:translateY(3px);}
+  .opt.correct{background:var(--good-bg); box-shadow:0 0 0 4px var(--good), var(--shadow);}
+  .opt.wrong{background:var(--bad-bg); box-shadow:0 0 0 4px var(--bad);}
+  .opt.dim{opacity:.35; pointer-events:none;}
+  .shake{animation:sh .4s;}
+  @keyframes sh{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+
+  /* assemble (spell / sentence) */
+  .answerrow{min-height:70px; background:#fff; border-radius:16px; box-shadow:inset 0 2px 6px rgba(0,0,0,.08);
+    display:flex; flex-wrap:wrap; gap:8px; padding:12px; justify-content:center; align-items:center; margin:8px 0;}
+  .answerrow.empty:before{content:"Tap below to build your answer"; color:#6f6a60; font-size:.95rem; font-weight:normal;}
+  .bank{display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin:8px 0 4px;}
+  .tile{
+    border:none; cursor:pointer; background:var(--coco2); color:#3a2f00; border-radius:14px;
+    padding:12px 16px; font-size:1.3rem; font-weight:bold; box-shadow:0 4px 0 rgba(0,0,0,.16); min-height:54px; min-width:50px;
+  }
+  .tile.inanswer{background:var(--accent); color:#fff;}
+  .tile:active{transform:translateY(3px);}
+  .tile.spent{visibility:hidden;}
+
+  .feedback{text-align:center; font-size:1.35rem; font-weight:bold; min-height:1.6em; margin:12px 0;}
+  .feedback.good{color:var(--good);}
+  .feedback.bad{color:var(--bad);}
+  .actions{display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin-top:8px;}
+  .hintline{text-align:center; color:var(--ink-soft); min-height:1.4em; font-size:.95rem;}
+
+  /* results */
+  .result{text-align:center; padding:10px 0;}
+  .result .bigstars{font-size:3rem; letter-spacing:6px;}
+  .result .score{font-size:1.3rem; font-weight:bold; margin:10px 0;}
+
+  /* confetti */
+  #confetti{position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:50;}
+  .conf{position:absolute; width:11px; height:14px; top:-20px; opacity:.9; border-radius:2px; animation:fall linear forwards;}
+  @keyframes fall{to{transform:translateY(110vh) rotate(540deg);}}
+
+  /* respect users who prefer less motion (vestibular safety) */
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:.001ms !important; animation-iteration-count:1 !important; transition-duration:.001ms !important;}
+    .conf{display:none !important;}
+  }
+
+  .footnote{margin-top:26px; background:#fff; border-radius:16px; padding:14px 16px; box-shadow:var(--shadow); font-size:.92rem; color:var(--ink-soft);}
+  .footnote b{color:var(--ink);}
+  .visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);}
+  .center{text-align:center;}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="confetti" aria-hidden="true"></div>
+
+<script>
+"use strict";
+/* ============================================================
+   CURIOUS EXPLORERS — ENGLISH GAME QUEST
+   Pure vanilla JS. Two data-driven mechanics:
+     - "pick"     : multiple choice (vocabulary, listening, grammar gap-fill, phonics, comprehension)
+     - "assemble" : build from tiles ("letters" = spelling, "words" = sentence ordering)
+   ============================================================ */
+
+/* ---------- 1. CONTENT (original; mirrors the Level 3 course) ---------- */
+const UNITS = [
+  {
+    id:"starter", n:"Starter", title:"Hello Again!", emo:"👋", color:"#ff9f43",
+    intro:"Let's warm up! Colours, numbers and friends.",
+    rounds:[
+      {type:"pick", skill:"Colours", instr:"Tap the colour: RED", prompt:{kind:"text", text:"red"},
+        options:[{emo:"🔴",label:"red",correct:true},{emo:"🟢",label:"green"},{emo:"🔵",label:"blue"}]},
+      {type:"pick", skill:"Colours", instr:"Which one is YELLOW?", prompt:{kind:"text", text:"yellow"},
+        options:[{emo:"🟣",label:"purple"},{emo:"🟡",label:"yellow",correct:true},{emo:"🟠",label:"orange"}]},
+      {type:"pick", skill:"Listen", instr:"Listen. Tap the word you hear.", prompt:{kind:"audio", say:"book"},
+        options:[{label:"book",correct:true},{label:"bag"},{label:"pen"}]},
+      {type:"pick", skill:"Classroom", instr:"What is it?", prompt:{kind:"emoji", emoji:"✏️"},
+        options:[{label:"a pencil",correct:true},{label:"a chair"},{label:"a door"}]},
+      {type:"assemble", skill:"Spelling", kind:"letters", emoji:"☀️", say:"sun", solution:"sun",
+        instr:"Spell the word."},
+      {type:"pick", skill:"Numbers", instr:"How many stars?  ⭐⭐⭐⭐", prompt:{kind:"text", text:"Count them!"},
+        options:[{label:"three"},{label:"four",correct:true},{label:"five"}]},
+      {type:"assemble", skill:"Talk", kind:"words", say:"I am happy.", solution:["I","am","happy"],
+        instr:"Make the sentence."}
+    ]
+  },
+  {
+    id:"u1", n:"Unit 1", title:"All About Me", emo:"🙂", color:"#f06292",
+    intro:"Feelings and friends. What makes you, you?",
+    rounds:[
+      {type:"pick", skill:"Feelings", instr:"How does the face feel?", prompt:{kind:"emoji", emoji:"😀"},
+        options:[{label:"happy",correct:true},{label:"sad"},{label:"angry"}]},
+      {type:"pick", skill:"Feelings", instr:"Which face is TIRED?", prompt:{kind:"text", text:"tired"},
+        options:[{emo:"😴",label:"tired",correct:true},{emo:"🤩",label:"excited"},{emo:"😨",label:"scared"}]},
+      {type:"pick", skill:"Listen", instr:"Listen. Which feeling?", prompt:{kind:"audio", say:"excited"},
+        options:[{emo:"😢",label:"sad"},{emo:"🤩",label:"excited",correct:true},{emo:"😠",label:"angry"}]},
+      {type:"pick", skill:"Grammar", instr:"Choose the right word.", prompt:{kind:"cloze", before:"I", blank:"like", after:"ice cream."},
+        options:[{label:"like",correct:true},{label:"likes"},{label:"liking"}]},
+      {type:"pick", skill:"Grammar", instr:"Finish it: I'm good at ___", prompt:{kind:"cloze", before:"I'm good at", blank:"swimming", after:"."},
+        options:[{label:"swim"},{label:"swimming",correct:true},{label:"swam"}]},
+      {type:"assemble", skill:"Sounds", kind:"letters", emoji:"🐱", say:"cat", solution:"cat",
+        instr:"Spell the CVC word."},
+      {type:"assemble", skill:"Talk", kind:"words", say:"I am good at drawing.", solution:["I","am","good","at","drawing"],
+        instr:"Build the sentence."},
+      {type:"pick", skill:"My senses", instr:"We SEE with our...", prompt:{kind:"emoji", emoji:"👀"},
+        options:[{label:"eyes",correct:true},{label:"ears"},{label:"nose"}]}
+    ]
+  },
+  {
+    id:"u2", n:"Unit 2", title:"Our School Day", emo:"🏫", color:"#5b8def",
+    intro:"School subjects, the time, and how often we do things.",
+    rounds:[
+      {type:"pick", skill:"Subjects", instr:"Numbers and counting is...", prompt:{kind:"emoji", emoji:"➗"},
+        options:[{label:"maths",correct:true},{label:"music"},{label:"art"}]},
+      {type:"pick", skill:"Subjects", instr:"Painting and drawing is...", prompt:{kind:"emoji", emoji:"🎨"},
+        options:[{label:"science"},{label:"art",correct:true},{label:"PE"}]},
+      {type:"pick", skill:"The time", instr:"What time is it?", prompt:{kind:"emoji", emoji:"🕒"},
+        options:[{label:"three o'clock",correct:true},{label:"six o'clock"},{label:"nine o'clock"}]},
+      {type:"pick", skill:"Listen", instr:"Listen. Tap the subject.", prompt:{kind:"audio", say:"science"},
+        options:[{emo:"🔬",label:"science",correct:true},{emo:"🎵",label:"music"},{emo:"📕",label:"English"}]},
+      {type:"pick", skill:"How often", instr:"100% of the time =", prompt:{kind:"cloze", before:"I", blank:"always", after:"brush my teeth."},
+        options:[{label:"never"},{label:"always",correct:true},{label:"sometimes"}]},
+      {type:"assemble", skill:"Sounds", kind:"letters", emoji:"🚢", say:"ship", solution:"ship",
+        instr:"Spell the 'sh' word."},
+      {type:"assemble", skill:"Grammar", kind:"words", say:"We sometimes play in the gym.", solution:["We","sometimes","play","in","the","gym"],
+        instr:"Make the sentence."}
+    ]
+  },
+  {
+    id:"u3", n:"Unit 3", title:"Family & Home", emo:"🏠", color:"#3ab36b",
+    intro:"Family, rooms, and where things are.",
+    rounds:[
+      {type:"pick", skill:"Family", instr:"Who is this?", prompt:{kind:"emoji", emoji:"👶"},
+        options:[{label:"a baby",correct:true},{label:"a grandpa"},{label:"a sister"}]},
+      {type:"pick", skill:"Rooms", instr:"We cook in the...", prompt:{kind:"emoji", emoji:"🍳"},
+        options:[{label:"bedroom"},{label:"kitchen",correct:true},{label:"bathroom"}]},
+      {type:"pick", skill:"Listen", instr:"Listen. Tap the room.", prompt:{kind:"audio", say:"bedroom"},
+        options:[{emo:"🛏️",label:"bedroom",correct:true},{emo:"🛋️",label:"living room"},{emo:"🚽",label:"bathroom"}]},
+      {type:"pick", skill:"Where is it?", instr:"The cat is ___ the box.", prompt:{kind:"cloze", before:"The cat is", blank:"in", after:"the box. 🐱📦"},
+        options:[{label:"in",correct:true},{label:"on"},{label:"under"}]},
+      {type:"pick", skill:"Grammar", instr:"Choose: This is ___ bag.", prompt:{kind:"cloze", before:"This is", blank:"her", after:"bag. (the girl)"},
+        options:[{label:"her",correct:true},{label:"his"},{label:"their"}]},
+      {type:"assemble", skill:"Sounds", kind:"letters", emoji:"🎂", say:"cake", solution:"cake",
+        instr:"Spell the magic-e word."},
+      {type:"assemble", skill:"Grammar", kind:"words", say:"There are three beds.", solution:["There","are","three","beds"],
+        instr:"Build the sentence."}
+    ]
+  },
+  {
+    id:"u4", n:"Unit 4", title:"Yummy Food", emo:"🍎", color:"#e8704a",
+    intro:"Food, drinks, and ordering politely.",
+    rounds:[
+      {type:"pick", skill:"Food", instr:"What is it?", prompt:{kind:"emoji", emoji:"🍌"},
+        options:[{label:"a banana",correct:true},{label:"an apple"},{label:"an egg"}]},
+      {type:"pick", skill:"Food", instr:"Which one is cheese?", prompt:{kind:"text", text:"cheese"},
+        options:[{emo:"🧀",label:"cheese",correct:true},{emo:"🍗",label:"chicken"},{emo:"🍚",label:"rice"}]},
+      {type:"pick", skill:"Listen", instr:"Listen. Tap the food.", prompt:{kind:"audio", say:"bread"},
+        options:[{emo:"🍞",label:"bread",correct:true},{emo:"🐟",label:"fish"},{emo:"🥛",label:"milk"}]},
+      {type:"pick", skill:"Grammar", instr:"Count or not? Choose.", prompt:{kind:"cloze", before:"How", blank:"many", after:"eggs? 🥚🥚🥚"},
+        options:[{label:"many",correct:true},{label:"much"},{label:"any"}]},
+      {type:"pick", skill:"Grammar", instr:"Choose: ___ I have an apple?", prompt:{kind:"cloze", before:"", blank:"Can", after:"I have an apple, please?"},
+        options:[{label:"Can",correct:true},{label:"Am"},{label:"Do"}]},
+      {type:"assemble", skill:"Sounds", kind:"letters", emoji:"🌳", say:"tree", solution:"tree",
+        instr:"Spell the 'ee' word."},
+      {type:"assemble", skill:"Talk", kind:"words", say:"I would like some soup.", solution:["I","would","like","some","soup"],
+        instr:"Order food! Make the sentence."}
+    ]
+  },
+  {
+    id:"u5", n:"Unit 5", title:"Amazing Animals", emo:"🦁", color:"#ffaa33",
+    intro:"Animals, where they live, and comparing them.",
+    rounds:[
+      {type:"pick", skill:"Animals", instr:"What is it?", prompt:{kind:"emoji", emoji:"🐘"},
+        options:[{label:"an elephant",correct:true},{label:"a monkey"},{label:"a frog"}]},
+      {type:"pick", skill:"Animals", instr:"Which one can fly?", prompt:{kind:"text", text:"It has wings and feathers."},
+        options:[{emo:"🦅",label:"eagle",correct:true},{emo:"🦈",label:"shark"},{emo:"🐍",label:"snake"}]},
+      {type:"pick", skill:"Compare", instr:"An elephant is ___ than a frog.", prompt:{kind:"cloze", before:"An elephant is", blank:"bigger", after:"than a frog."},
+        options:[{label:"bigger",correct:true},{label:"big"},{label:"biggest"}]},
+      {type:"pick", skill:"Listen", instr:"Listen. Tap the animal.", prompt:{kind:"audio", say:"penguin"},
+        options:[{emo:"🐧",label:"penguin",correct:true},{emo:"🐬",label:"dolphin"},{emo:"🦒",label:"giraffe"}]},
+      {type:"pick", skill:"Groups", instr:"A fish lives in the...", prompt:{kind:"emoji", emoji:"🌊"},
+        options:[{label:"ocean",correct:true},{label:"desert"},{label:"forest"}]},
+      {type:"assemble", skill:"Sounds", kind:"letters", emoji:"⭐", say:"star", solution:"star",
+        instr:"Spell the 'ar' word."},
+      {type:"assemble", skill:"Grammar", kind:"words", say:"A cheetah is faster than a turtle.", solution:["A","cheetah","is","faster","than","a","turtle"],
+        instr:"Build the comparing sentence."}
+    ]
+  },
+  {
+    id:"u6", n:"Unit 6", title:"Our Town", emo:"🏙️", color:"#5bbcd6",
+    intro:"Places in town, what people are doing, and directions.",
+    rounds:[
+      {type:"pick", skill:"Places", instr:"Where do we borrow books?", prompt:{kind:"emoji", emoji:"📚"},
+        options:[{label:"the library",correct:true},{label:"the park"},{label:"the shop"}]},
+      {type:"pick", skill:"Places", instr:"Which one is a hospital?", prompt:{kind:"text", text:"hospital"},
+        options:[{emo:"🏥",label:"hospital",correct:true},{emo:"🏞️",label:"park"},{emo:"🏛️",label:"museum"}]},
+      {type:"pick", skill:"Grammar", instr:"Happening NOW. Choose.", prompt:{kind:"cloze", before:"She is", blank:"buying", after:"bread now."},
+        options:[{label:"buying",correct:true},{label:"buy"},{label:"buys"}]},
+      {type:"pick", skill:"Listen", instr:"Listen. Tap the place.", prompt:{kind:"audio", say:"market"},
+        options:[{emo:"🛒",label:"market",correct:true},{emo:"🚉",label:"station"},{emo:"☕",label:"café"}]},
+      {type:"pick", skill:"Directions", instr:"⬅️ means...", prompt:{kind:"emoji", emoji:"⬅️"},
+        options:[{label:"turn left",correct:true},{label:"turn right"},{label:"go straight"}]},
+      {type:"assemble", skill:"Sounds", kind:"letters", emoji:"🐸", say:"frog", solution:"frog",
+        instr:"Spell the blend word."},
+      {type:"assemble", skill:"Grammar", kind:"words", say:"The children are playing in the park.", solution:["The","children","are","playing","in","the","park"],
+        instr:"Make the 'now' sentence."}
+    ]
+  },
+  {
+    id:"u7", n:"Unit 7", title:"Weather & Seasons", emo:"🌦️", color:"#7e9bff",
+    intro:"Weather, clothes, and what we are going to do.",
+    rounds:[
+      {type:"pick", skill:"Weather", instr:"What is the weather?", prompt:{kind:"emoji", emoji:"🌧️"},
+        options:[{label:"rainy",correct:true},{label:"sunny"},{label:"snowy"}]},
+      {type:"pick", skill:"Clothes", instr:"When it rains, take an...", prompt:{kind:"text", text:"It keeps the rain off you."},
+        options:[{emo:"☂️",label:"umbrella",correct:true},{emo:"🩳",label:"shorts"},{emo:"🕶️",label:"sunglasses"}]},
+      {type:"pick", skill:"Listen", instr:"Listen. Tap the weather.", prompt:{kind:"audio", say:"snowy"},
+        options:[{emo:"❄️",label:"snowy",correct:true},{emo:"💨",label:"windy"},{emo:"☀️",label:"sunny"}]},
+      {type:"pick", skill:"Grammar", instr:"Now or usually? Choose.", prompt:{kind:"cloze", before:"Look! It", blank:"is raining", after:"now."},
+        options:[{label:"is raining",correct:true},{label:"rains"},{label:"rained"}]},
+      {type:"pick", skill:"Grammar", instr:"A plan. Choose.", prompt:{kind:"cloze", before:"I'm", blank:"going to", after:"wear my boots."},
+        options:[{label:"going to",correct:true},{label:"go to"},{label:"goes to"}]},
+      {type:"assemble", skill:"Sounds", kind:"letters", emoji:"🐮", say:"cow", solution:"cow",
+        instr:"Spell the 'ow' word."},
+      {type:"assemble", skill:"Talk", kind:"words", say:"It is sunny today.", solution:["It","is","sunny","today"],
+        instr:"Make the weather sentence."}
+    ]
+  },
+  {
+    id:"u8", n:"Unit 8", title:"Fun in the Past", emo:"⏳", color:"#b07cc6",
+    intro:"Yesterday! What you did, saw and ate.",
+    rounds:[
+      {type:"pick", skill:"Past", instr:"go → ?", prompt:{kind:"text", text:"go → (yesterday)"},
+        options:[{label:"went",correct:true},{label:"goed"},{label:"going"}]},
+      {type:"pick", skill:"Past", instr:"Choose the past word.", prompt:{kind:"cloze", before:"Yesterday I", blank:"played", after:"football."},
+        options:[{label:"played",correct:true},{label:"play"},{label:"plays"}]},
+      {type:"pick", skill:"Past of be", instr:"Choose: It ___ sunny.", prompt:{kind:"cloze", before:"Yesterday it", blank:"was", after:"sunny."},
+        options:[{label:"was",correct:true},{label:"were"},{label:"is"}]},
+      {type:"pick", skill:"Listen", instr:"Listen. Tap what you hear.", prompt:{kind:"audio", say:"I saw a dinosaur."},
+        options:[{emo:"🦕",label:"I saw a dinosaur.",correct:true},{emo:"🍕",label:"I ate a pizza."},{emo:"🚶",label:"I walked home."}]},
+      {type:"pick", skill:"Questions", instr:"Make a past question.", prompt:{kind:"cloze", before:"What", blank:"did", after:"you do?"},
+        options:[{label:"did",correct:true},{label:"do"},{label:"does"}]},
+      {type:"assemble", skill:"Sounds", kind:"letters", emoji:"🦵", say:"knee", solution:"knee",
+        instr:"Spell it. (Silent k!)"},
+      {type:"assemble", skill:"Talk", kind:"words", say:"I went to the park.", solution:["I","went","to","the","park"],
+        instr:"Tell the past. Make the sentence."}
+    ]
+  },
+  {
+    id:"u9", n:"Unit 9", title:"Dreams & Plans", emo:"🚀", color:"#ff6f91",
+    intro:"Jobs, dreams, and a better world. Our last quest!",
+    rounds:[
+      {type:"pick", skill:"Jobs", instr:"Who helps sick animals?", prompt:{kind:"emoji", emoji:"🐶"},
+        options:[{label:"a vet",correct:true},{label:"a pilot"},{label:"a chef"}]},
+      {type:"pick", skill:"Jobs", instr:"Who flies a plane?", prompt:{kind:"emoji", emoji:"✈️"},
+        options:[{label:"a pilot",correct:true},{label:"a farmer"},{label:"a doctor"}]},
+      {type:"pick", skill:"Listen", instr:"Listen. Tap the job.", prompt:{kind:"audio", say:"teacher"},
+        options:[{emo:"👩‍🏫",label:"teacher",correct:true},{emo:"👨‍🍳",label:"chef"},{emo:"🧑‍🚒",label:"firefighter"}]},
+      {type:"pick", skill:"Grammar", instr:"A plan for the future.", prompt:{kind:"cloze", before:"I'm going to", blank:"be", after:"a scientist."},
+        options:[{label:"be",correct:true},{label:"am"},{label:"was"}]},
+      {type:"pick", skill:"Our world", instr:"To help the planet, we...", prompt:{kind:"emoji", emoji:"🌍"},
+        options:[{label:"recycle",correct:true},{label:"waste"},{label:"sleep"}]},
+      {type:"assemble", skill:"Better world", kind:"words", say:"We can plant a tree.", solution:["We","can","plant","a","tree"],
+        instr:"Build the pledge."},
+      {type:"assemble", skill:"Dreams", kind:"words", say:"I want to be a doctor.", solution:["I","want","to","be","a","doctor"],
+        instr:"Say your dream!"}
+    ]
+  }
+];
+
+/* ---------- 2. STATE & STORAGE ---------- */
+const SKEY = "curiousExplorersProgress_v1";
+let memStore = null; // in-memory fallback when localStorage is blocked (e.g. file://)
+
+function loadProgress(){
+  try{
+    const raw = localStorage.getItem(SKEY);
+    return raw ? JSON.parse(raw) : {};
+  }catch(e){
+    return memStore || {};
+  }
+}
+function saveProgress(){
+  try{
+    localStorage.setItem(SKEY, JSON.stringify(state.progress));
+  }catch(e){
+    memStore = state.progress; // keeps progress for this session at least
+  }
+}
+
+const state = {
+  screen:"home",
+  ui:0,            // index of unit being played
+  ri:0,            // round index
+  firstTry:0,      // first-try correct answers this unit
+  attempts:0,      // attempts on current round
+  done:false,      // current round answered correctly
+  assembled:[],    // tiles placed in answer row
+  settings:{ sound:true, slow:false },
+  progress:{}
+};
+state.progress = loadProgress();
+if(state.progress.__settings){ state.settings = Object.assign(state.settings, state.progress.__settings); }
+
+/* ---------- 3. TEXT-TO-SPEECH ---------- */
+let enVoice = null;
+function refreshVoices(){
+  if(!("speechSynthesis" in window)) return;
+  const vs = window.speechSynthesis.getVoices() || [];
+  enVoice = vs.find(v => /^en[-_]?/i.test(v.lang)) ||
+            vs.find(v => (v.lang||"").toLowerCase().indexOf("en") === 0) || null;
+}
+if("speechSynthesis" in window){
+  refreshVoices();
+  window.speechSynthesis.onvoiceschanged = refreshVoices;
+}
+function ttsOk(){ return ("speechSynthesis" in window); }
+function speak(text){
+  if(!ttsOk() || !state.settings.sound || !text) return;
+  try{
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    if(enVoice) u.voice = enVoice;
+    u.lang = "en-US";
+    u.rate = state.settings.slow ? 0.7 : 0.9;
+    u.pitch = 1.1;
+    window.speechSynthesis.speak(u);
+  }catch(e){ /* ignore */ }
+}
+
+/* ---------- 4. HELPERS ---------- */
+const $app = document.getElementById("app");
+function esc(s){ return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c])); }
+function shuffle(a){ const b=a.slice(); for(let i=b.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [b[i],b[j]]=[b[j],b[i]]; } return b; }
+function unitStars(id){ const p=state.progress[id]; return p&&p.stars?p.stars:0; }
+function totalStars(){ return UNITS.reduce((s,u)=>s+unitStars(u.id),0); }
+function maxStars(){ return UNITS.length*3; }
+
+/* ---------- 5. SCREENS ---------- */
+function render(){
+  if(state.screen==="home") renderHome();
+  else if(state.screen==="game") renderRound();
+  else if(state.screen==="result") renderResult();
+  window.scrollTo(0,0);
+  // Focus management: move focus to the screen's main heading/instruction so
+  // keyboard and screen-reader users land in a sensible place (not document.body).
+  const ft = $app.querySelector("h1, h2, .instr");
+  if(ft){ ft.setAttribute("tabindex","-1"); try{ ft.focus({preventScroll:true}); }catch(e){ ft.focus(); } }
+}
+
+function topBar(){
+  return `
+  <div class="topbar">
+    <div class="brand"><span class="coco" aria-hidden="true">🦜</span><span>Curious Explorers</span></div>
+    <span class="spacer"></span>
+    <span class="starcount" aria-label="${totalStars()} of ${maxStars()} stars">⭐ ${totalStars()}/${maxStars()}</span>
+    <button class="iconbtn" id="btnSound" aria-pressed="${state.settings.sound}" title="Sound on/off" aria-label="Sound on or off">${state.settings.sound?"🔊":"🔇"}</button>
+    <button class="iconbtn" id="btnSlow" aria-pressed="${state.settings.slow}" title="Speak slowly" aria-label="Speak slowly">🐢</button>
+  </div>`;
+}
+
+function renderHome(){
+  const cards = UNITS.map((u,i)=>{
+    const s = unitStars(u.id);
+    const stars = "★★★".slice(0,s) + "☆☆☆".slice(0,3-s);
+    return `<button class="ucard" data-unit="${i}" style="border-bottom:6px solid ${u.color}"
+              aria-label="${esc(u.n)}: ${esc(u.title)}. ${s} of 3 stars.">
+        ${s===3?'<span class="ribbon">DONE!</span>':''}
+        <span class="emo" aria-hidden="true">${u.emo}</span>
+        <span class="uname">${esc(u.n)}</span>
+        <span class="utag">${esc(u.title)}</span>
+        <span class="stars" aria-hidden="true">${stars}</span>
+      </button>`;
+  }).join("");
+  $app.innerHTML = topBar() + `
+    <div class="bubble">🦜 <b>Hi explorer!</b> Pick a chapter and play. Every game teaches you real English. Have fun!</div>
+    <div class="hero">
+      <h1 class="big">🌍 English Game Quest</h1>
+      <div class="sub">Tap a stop on your explorer map. Earn ⭐ stars!</div>
+    </div>
+    <div class="grid">${cards}</div>
+    <div class="footnote">
+      <b>For grown-ups 👩‍🏫👨‍👧</b> — This game pairs with the <b>Curious Explorers Level 3</b> course (one game per chapter).
+      It teaches by <b>doing</b>: the right answer always needs the English. Wrong tries are gentle — your child just tries again with a hint.
+      The speaker buttons use your browser's voice, so the game can <b>talk</b> (turn 🔊 on; 🐢 = slower).
+      Best when you <b>play along together</b> and chat about the words. Short sessions are perfect.
+      <button class="btn secondary" id="btnReset" style="margin-top:10px; font-size:.9rem; min-height:42px; padding:8px 14px">↺ Reset all stars</button>
+    </div>`;
+
+  $app.querySelectorAll(".ucard").forEach(b=>b.addEventListener("click",()=>startUnit(+b.dataset.unit)));
+  wireTopBar();
+  const rb=document.getElementById("btnReset");
+  if(rb) rb.addEventListener("click",()=>{
+    if(confirm("Reset all stars and start fresh?")){ state.progress={__settings:state.settings}; saveProgress(); render(); }
+  });
+}
+
+function wireTopBar(){
+  // Toggles update IN PLACE (no full render) so mid-round state is never lost.
+  const bs=document.getElementById("btnSound");
+  if(bs) bs.addEventListener("click",()=>{
+    state.settings.sound=!state.settings.sound; persistSettings();
+    if(!state.settings.sound&&ttsOk()) window.speechSynthesis.cancel();
+    bs.setAttribute("aria-pressed", state.settings.sound);
+    bs.textContent = state.settings.sound?"🔊":"🔇";
+  });
+  const bl=document.getElementById("btnSlow");
+  if(bl) bl.addEventListener("click",()=>{
+    state.settings.slow=!state.settings.slow; persistSettings();
+    bl.setAttribute("aria-pressed", state.settings.slow);
+    if(state.settings.slow) speak("Like this.");
+  });
+}
+function persistSettings(){ state.progress.__settings=state.settings; saveProgress(); }
+
+function startUnit(i){
+  state.ui=i; state.ri=0; state.firstTry=0; state.attempts=0; state.done=false; state.assembled=[]; state._bank=null;
+  state.screen="game";
+  render();
+}
+
+/* ----- GAME ROUND ----- */
+function curUnit(){ return UNITS[state.ui]; }
+function curRound(){ return curUnit().rounds[state.ri]; }
+
+function renderRound(){
+  const u=curUnit(), r=curRound();
+  const total=u.rounds.length;
+  const pct=Math.round((state.ri)/total*100);
+  let body="";
+  if(r.type==="pick") body=renderPick(r);
+  else body=renderAssemble(r);
+
+  $app.innerHTML = topBar() + `
+    <div class="topbar" style="margin-bottom:4px">
+      <button class="btn secondary" id="btnHome" style="min-height:44px;padding:8px 14px;font-size:.95rem">🗺️ Map</button>
+      <span class="spacer"></span>
+      <span class="skilltag">${u.emo} ${esc(u.n)} · ${esc(r.skill)}</span>
+    </div>
+    <div class="progwrap" aria-hidden="true"><div class="progbar" style="width:${pct}%"></div></div>
+    <div class="center" style="color:var(--ink-soft);font-size:.9rem;margin-bottom:4px">Round ${state.ri+1} of ${total}</div>
+    ${body}
+    <div class="feedback" id="fb" role="status" aria-live="assertive"></div>
+    <div class="hintline" id="hint" aria-live="polite"></div>
+    <div class="actions" id="acts"></div>`;
+
+  document.getElementById("btnHome").addEventListener("click",()=>{ state.screen="home"; if(ttsOk())window.speechSynthesis.cancel(); render(); });
+  wireTopBar();
+
+  if(r.type==="pick") wirePick(r);
+  else wireAssemble(r);
+
+  // auto-speak listening prompts
+  if(r.type==="pick" && r.prompt.kind==="audio"){ setTimeout(()=>speak(r.prompt.say),350); }
+}
+
+/* PICK renderer */
+function renderPick(r){
+  let prompt="";
+  const p=r.prompt;
+  if(p.kind==="emoji") prompt=`<div class="picture" aria-hidden="true">${p.emoji}</div>`;
+  else if(p.kind==="text") prompt=`<div class="word">${esc(p.text)}</div>`;
+  else if(p.kind==="audio"){
+    // Accessibility: speaker carries the word as its label (for screen-reader / no-audio users),
+    // and if speech synthesis is unavailable we show the word as text so the round is still answerable.
+    const cap = !ttsOk() ? `<div class="word" style="font-size:1.5rem;margin-top:6px">${esc(p.say)}</div>`
+                         : `<div style="color:var(--ink-soft);font-size:.9rem">Tap to listen again</div>`;
+    prompt=`<button class="speaker" id="bigSpeak" aria-label="Play the sound. The words are: ${esc(p.say)}">🔊</button>${cap}`;
+  }
+  else if(p.kind==="cloze") prompt=`<div class="cloze">${esc(p.before)} <span class="blank">?</span> ${esc(p.after)}</div>`;
+
+  const opts=shuffle(r.options.map((o,idx)=>({o,idx})));
+  const threeCls = r.options.length>=3 ? "three":"";
+  const optsHtml=opts.map(({o,idx})=>{
+    const emo=o.emo?`<span class="oemo" aria-hidden="true">${o.emo}</span>`:"";
+    const showLabel = !(o.emo && (p.kind==="text"||p.kind==="audio")); // hide label when picture is the answer to a word/listen prompt
+    const lab=showLabel?`<span>${esc(o.label)}</span>`:"";
+    return `<button class="opt" data-i="${idx}" aria-label="${esc(o.label)}">${emo}${lab}</button>`;
+  }).join("");
+
+  return `<div class="instr">${esc(r.instr)}</div>
+    <div class="promptbox">${prompt}</div>
+    <div class="options ${threeCls}" id="opts">${optsHtml}</div>`;
+}
+
+function wirePick(r){
+  const bs=document.getElementById("bigSpeak");
+  if(bs) bs.addEventListener("click",()=>speak(r.prompt.say));
+  const opts=document.getElementById("opts");
+  opts.querySelectorAll(".opt").forEach(btn=>{
+    btn.addEventListener("click",()=>{
+      if(state.done) return;
+      const i=+btn.dataset.i;
+      const opt=r.options[i];
+      if(opt.correct){
+        markCorrect(btn, r);
+      }else{
+        markWrong(btn, r);
+      }
+    });
+  });
+}
+
+function markCorrect(btn, r){
+  state.done=true;
+  if(state.attempts===0) state.firstTry++;
+  btn.classList.add("correct");
+  document.querySelectorAll(".opt").forEach(b=>{ if(b!==btn) b.classList.add("dim"); });
+  const fb=document.getElementById("fb"); fb.className="feedback good"; fb.textContent=praise();
+  // speak the answer word (the English they learned)
+  const sayText = r.type==="pick" ? answerSay(r) : "";
+  if(sayText) speak(sayText);
+  showNext();
+}
+function answerSay(r){
+  if(r.prompt.kind==="audio") return r.prompt.say;
+  if(r.prompt.kind==="cloze"){ const c=r.options.find(o=>o.correct); return (r.prompt.before+" "+c.label+" "+r.prompt.after).replace(/\s+/g," ").trim(); }
+  const c=r.options.find(o=>o.correct); return c?c.label:"";
+}
+function markWrong(btn, r){
+  state.attempts++;
+  btn.classList.add("wrong","shake");
+  setTimeout(()=>btn.classList.remove("shake"),420);
+  const fb=document.getElementById("fb"); fb.className="feedback bad"; fb.textContent="Try again! 🙂";
+  setTimeout(()=>{ btn.classList.remove("wrong"); },600);
+  const hint=document.getElementById("hint");
+  if(state.attempts>=2){
+    // hint: dim one wrong option that is still active; replay audio
+    const wrongs=[...document.querySelectorAll(".opt")].filter(b=>{
+      const i=+b.dataset.i; return !r.options[i].correct && !b.classList.contains("dim");
+    });
+    if(wrongs.length>1){ wrongs[0].classList.add("dim"); hint.textContent="Hint: one choice is gone. Look again!"; }
+    else{ hint.textContent="Hint: take your time and look closely!"; }
+    if(r.prompt && r.prompt.kind==="audio"){ speak(r.prompt.say); hint.textContent='Hint: the words are "'+r.prompt.say+'".'; }
+  }else{
+    hint.textContent="";
+  }
+}
+
+/* ASSEMBLE renderer (letters = spelling, words = sentence) */
+function buildBank(r){
+  if(r.kind==="letters") return shuffle(r.solution.split(""));
+  return shuffle(r.solution.slice());
+}
+function renderAssemble(r){
+  if(!state._bank || state._bankFor!==state.ri+"-"+state.ui){
+    state._bank=buildBank(r); state._bankFor=state.ri+"-"+state.ui; state.assembled=[];
+  }
+  const emoji = r.emoji?`<div class="picture" aria-hidden="true">${r.emoji}</div>`:"";
+  const speakBtn = `<button class="speakmini" id="aSpeak" aria-label="Hear it">🔊</button>`;
+  const bankHtml = state._bank.map((t,idx)=>{
+    const spent = state.assembled.indexOf(idx)>=0;
+    return `<button class="tile ${spent?'spent':''}" data-b="${idx}" ${spent?'tabindex="-1" aria-hidden="true"':''}>${esc(t)}</button>`;
+  }).join("");
+  const ansHtml = state.assembled.map((bi,pos)=>`<button class="tile inanswer" data-a="${pos}">${esc(state._bank[bi])}</button>`).join("");
+  const hintWord = r.kind==="letters" ? `<div style="text-align:center;color:var(--ink-soft);font-size:.9rem">${r.solution.length} letters ${speakBtn}</div>`
+                                      : `<div style="text-align:center;color:var(--ink-soft);font-size:.9rem">${r.solution.length} words ${speakBtn}</div>`;
+  return `<div class="instr">${esc(r.instr)}</div>
+    <div class="promptbox">${emoji}${hintWord}</div>
+    <div class="answerrow ${state.assembled.length?'':'empty'}" id="answer">${ansHtml}</div>
+    <div class="bank" id="bank">${bankHtml}</div>`;
+}
+
+function wireAssemble(r){
+  const as=document.getElementById("aSpeak");
+  if(as) as.addEventListener("click",()=>speak(r.say));
+  document.getElementById("bank").querySelectorAll(".tile").forEach(t=>{
+    t.addEventListener("click",()=>{
+      if(state.done) return;
+      const bi=+t.dataset.b;
+      if(state.assembled.indexOf(bi)>=0) return;
+      state.assembled.push(bi);
+      refreshAssemble(r);
+    });
+  });
+  document.getElementById("answer").querySelectorAll(".tile").forEach(t=>{
+    t.addEventListener("click",()=>{
+      if(state.done) return;
+      const pos=+t.dataset.a;
+      state.assembled.splice(pos,1);
+      refreshAssemble(r);
+    });
+  });
+  refreshActions(r);
+}
+function refreshAssemble(r){
+  // re-render just the answer + bank + actions
+  const wrap=document.createElement("div");
+  wrap.innerHTML=renderAssemble(r);
+  const ansNew=wrap.querySelector("#answer"), bankNew=wrap.querySelector("#bank");
+  document.getElementById("answer").replaceWith(ansNew);
+  document.getElementById("bank").replaceWith(bankNew);
+  // rewire
+  bankNew.querySelectorAll(".tile").forEach(t=>t.addEventListener("click",()=>{
+    if(state.done) return; const bi=+t.dataset.b; if(state.assembled.indexOf(bi)>=0) return;
+    state.assembled.push(bi); refreshAssemble(r);
+  }));
+  ansNew.querySelectorAll(".tile").forEach(t=>t.addEventListener("click",()=>{
+    if(state.done) return; const pos=+t.dataset.a; state.assembled.splice(pos,1); refreshAssemble(r);
+  }));
+  refreshActions(r);
+}
+function currentAssembleString(r){
+  const parts=state.assembled.map(bi=>state._bank[bi]);
+  return r.kind==="letters" ? parts.join("") : parts.join(" ");
+}
+function solutionString(r){
+  return r.kind==="letters" ? r.solution : r.solution.join(" ");
+}
+function refreshActions(r){
+  const acts=document.getElementById("acts");
+  const full = state.assembled.length===state._bank.length;
+  acts.innerHTML="";
+  const check=document.createElement("button");
+  check.className="btn green"; check.textContent="✓ Check"; check.disabled=!full;
+  if(!full) check.style.opacity=".5";
+  check.addEventListener("click",()=>checkAssemble(r));
+  acts.appendChild(check);
+}
+function checkAssemble(r){
+  if(state.done) return; // idempotency: never score a round twice
+  const got=currentAssembleString(r).toLowerCase();
+  const want=solutionString(r).toLowerCase();
+  const fb=document.getElementById("fb");
+  if(got===want){
+    state.done=true;
+    if(state.attempts===0) state.firstTry++;
+    fb.className="feedback good"; fb.textContent=praise();
+    speak(r.say);
+    document.querySelectorAll("#bank .tile,#answer .tile").forEach(t=>t.style.pointerEvents="none");
+    showNext();
+  }else{
+    state.attempts++;
+    fb.className="feedback bad"; fb.textContent="Nearly! Try again 🙂";
+    const ans=document.getElementById("answer");
+    ans.classList.add("shake"); setTimeout(()=>ans.classList.remove("shake"),420);
+    const hint=document.getElementById("hint");
+    if(state.attempts>=2){
+      const first = r.solution[0];
+      hint.textContent="Hint: it starts with “"+first+"”. Tap a tile to send it back.";
+      speak(r.say);
+    }
+  }
+}
+
+function showNext(){
+  const acts=document.getElementById("acts"); acts.innerHTML="";
+  const last = state.ri >= curUnit().rounds.length-1;
+  const b=document.createElement("button");
+  b.className="btn pop"; b.textContent = last ? "🏁 Finish!" : "Next →";
+  b.addEventListener("click",()=>{
+    if(last){ finishUnit(); }
+    else{ state.ri++; state.attempts=0; state.done=false; state.assembled=[]; state._bank=null; render(); }
+  });
+  acts.appendChild(b);
+  b.focus();
+}
+
+/* ----- RESULTS ----- */
+function finishUnit(){
+  if(state.screen!=="game") return; // re-entrancy guard: a fast double-tap can't finish twice
+  const total=curUnit().rounds.length;
+  const ratio=state.firstTry/total;
+  let stars=1; if(ratio>=0.85) stars=3; else if(ratio>=0.6) stars=2;
+  const id=curUnit().id;
+  const prev=unitStars(id);
+  state.progress[id]={stars:Math.max(prev,stars), best:Math.max((state.progress[id]&&state.progress[id].best)||0, state.firstTry)};
+  saveProgress();
+  const msgs=["You're a real explorer! 🌟","Brilliant work! 🎉","Coco is so proud of you! 🦜","Amazing exploring! 🚀"];
+  state._lastStars=stars; state._lastScore=state.firstTry; state._lastTotal=total;
+  state._lastMsg=msgs[Math.floor(Math.random()*msgs.length)];
+  state.screen="result"; render();
+  burst();
+}
+function renderResult(){
+  const u=curUnit();
+  const stars=state._lastStars;
+  const starStr="★★★".slice(0,stars)+"☆☆☆".slice(0,3-stars);
+  const msg=state._lastMsg||"Brilliant work! 🎉";
+  const last = state.ui>=UNITS.length-1;
+  $app.innerHTML = topBar() + `
+    <div class="result">
+      <div class="bubble" style="text-align:center">🦜 ${esc(msg)}</div>
+      <div style="font-size:3.4rem">${u.emo}</div>
+      <h2>${esc(u.n)} · ${esc(u.title)}</h2>
+      <div class="bigstars" style="color:var(--star)" aria-label="${stars} of 3 stars">${starStr}</div>
+      <div class="score">You got <b>${state._lastScore}</b> of <b>${state._lastTotal}</b> right on the first try!</div>
+      <div class="actions">
+        <button class="btn green" id="again">↻ Play again</button>
+        ${last?'<button class="btn pink" id="map">🏆 See my map</button>':'<button class="btn pop" id="nextU">Next chapter →</button>'}
+        <button class="btn secondary" id="map2">🗺️ Map</button>
+      </div>
+      ${last?'<div class="bubble" style="margin-top:18px;text-align:center">🎓 <b>You finished the whole quest!</b> You explored every chapter. You are a Curious Explorer! 💛</div>':''}
+    </div>`;
+  wireTopBar();
+  document.getElementById("again").addEventListener("click",()=>startUnit(state.ui));
+  const m2=document.getElementById("map2"); if(m2) m2.addEventListener("click",()=>{state.screen="home";render();});
+  const mp=document.getElementById("map"); if(mp) mp.addEventListener("click",()=>{state.screen="home";render();});
+  const nu=document.getElementById("nextU"); if(nu) nu.addEventListener("click",()=>startUnit(Math.min(state.ui+1,UNITS.length-1)));
+}
+
+function praise(){ const p=["Yes! 🎉","Great! ⭐","Well done! 👏","Super! 🌟","Correct! 🙌"]; return p[Math.floor(Math.random()*p.length)]; }
+
+/* ----- CONFETTI ----- */
+function burst(){
+  // skip the confetti animation for users who prefer reduced motion (vestibular safety)
+  try{ if(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return; }catch(e){}
+  const c=document.getElementById("confetti");
+  const cols=["#ff9f43","#5b8def","#3ab36b","#f06292","#ffd23f","#b07cc6"];
+  for(let i=0;i<70;i++){
+    const d=document.createElement("div");
+    d.className="conf";
+    d.style.left=Math.random()*100+"vw";
+    d.style.background=cols[i%cols.length];
+    d.style.animationDuration=(2+Math.random()*2)+"s";
+    d.style.animationDelay=(Math.random()*0.6)+"s";
+    c.appendChild(d);
+    setTimeout(()=>d.remove(),4200);
+  }
+}
+
+/* ---------- 6. GO ---------- */
+render();
+// nudge voices to load in browsers that need a tick
+if(ttsOk()){ setTimeout(refreshVoices,500); }
+</script>
+</body>
+</html>
